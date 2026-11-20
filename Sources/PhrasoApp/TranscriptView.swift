@@ -589,7 +589,7 @@ final class WordItem: NSCollectionViewItem, NSTextFieldDelegate {
 /// A word's field, which says when it takes the keyboard, by a click or by Tab. The first
 /// click selects the whole word, as Tab does; a click in a word already being edited
 /// places the caret.
-final class WordField: NSTextField {
+final class WordField: NSTextField, TypesSpaces {
     var began: () -> Void = {}
     /// The click that gave this field the keyboard. The window makes a clicked field
     /// first responder before it passes the click on, so this is how the click knows it

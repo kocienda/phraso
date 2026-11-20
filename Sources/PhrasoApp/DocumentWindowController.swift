@@ -214,4 +214,17 @@ final class DocumentWindow: NSWindow {
         if first, let p = placed, frame != p { setFrame(p, display: true) }
         if first { DispatchQueue.main.async { self.didShow() } }
     }
+
+    /// Space plays and pauses before any field or control can take it: a field editor
+    /// handles the key itself and never offers it to the menu's key equivalent. Held
+    /// down, it repeats nothing. A field that types words keeps it (`TypesSpaces`).
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, event.keyCode == 49,
+           event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function]).isEmpty,
+           let doc = windowController?.document as? Document, doc.spacePlays {
+            if !event.isARepeat { doc.togglePlay() }
+            return
+        }
+        super.sendEvent(event)
+    }
 }

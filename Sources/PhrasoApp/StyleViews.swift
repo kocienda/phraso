@@ -286,7 +286,7 @@ final class StyleInspector: NSView, NSTextFieldDelegate {
     private var bag: Set<AnyCancellable> = []
     private var needsRefresh = false
 
-    private let nameField = NSTextField()
+    private let nameField = NameField()
     private let star = paneLabel("*", font: .systemFont(ofSize: 17, weight: .bold))
     private let removeAdd = NSSegmentedControl()
     private let strokeRows = NSStackView()
@@ -836,6 +836,9 @@ final class Captioned: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 }
+
+/// The style's name, which is words and so keeps Space.
+final class NameField: NSTextField, TypesSpaces {}
 
 /// A number with its unit inside the field and a stepper beside it: Keynote's "120 pt".
 /// The field also steps with the arrow keys, as Keynote's do: Up and Down move the value

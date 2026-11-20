@@ -153,8 +153,9 @@ enum MainMenu {
         return m
     }
 
-    /// The transport, on the keys every player has. The items turn themselves off while a
-    /// field has the keyboard, which leaves the keys to it.
+    /// The transport, on the keys every player has. Space plays and pauses from anywhere
+    /// but a field that types words; the others turn themselves off while a field or a
+    /// control has the keyboard, which leaves the keys to it.
     private static func playbackMenu() -> NSMenu {
         let m = NSMenu(title: "Playback")
         m.addItem(item("Play", #selector(Document.togglePlayback(_:)), " ", []))

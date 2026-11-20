@@ -10,6 +10,10 @@ import Combine
 import PhrasoKit
 import UniformTypeIdentifiers
 
+/// A text field whose text can hold a space, a word or a style's name, and so keeps the
+/// Space bar that otherwise plays and pauses (`Document.spacePlays`).
+protocol TypesSpaces {}
+
 /// The document class `App/Info.plist` names, under a name both builds give it: the
 /// package's module is PhrasoApp and the Xcode project's is Phraso.
 @objc(PhrasoDocument)
@@ -237,7 +241,7 @@ final class Document: NSDocument, ObservableObject {
         case #selector(exportMovie(_:)): return transcript != nil && !isBusy
         case #selector(togglePlayback(_:)):
             (item as? NSMenuItem)?.title = isPlaying ? "Pause" : "Play"
-            return transportHasKeys
+            return spacePlays
         case #selector(stepBackward(_:)), #selector(stepForward(_:)), #selector(goToStart(_:)), #selector(goToEnd(_:)):
             return transportHasKeys
         default: return super.validateUserInterfaceItem(item)
@@ -250,6 +254,16 @@ final class Document: NSDocument, ObservableObject {
     private var transportHasKeys: Bool {
         guard duration > 0, let w = window, NSApp.keyWindow === w, w.attachedSheet == nil else { return false }
         return !(w.firstResponder is NSText) && !(w.firstResponder is NSControl)
+    }
+
+    /// Space plays and pauses from anywhere in the window: from a number being typed, a
+    /// focused button or pop-up, as well as from nothing. Only a field whose text can
+    /// hold a space (`TypesSpaces`) keeps it, and a sheet. `DocumentWindow` takes the key
+    /// before a field can; the menu item shows it and answers a click.
+    var spacePlays: Bool {
+        guard duration > 0, let w = window, NSApp.keyWindow === w, w.attachedSheet == nil else { return false }
+        let field = (w.firstResponder as? NSTextView).flatMap { $0.isFieldEditor ? $0.delegate : nil }
+        return !(field is TypesSpaces)
     }
 
     func load(_ url: URL, keepingTranscript: Bool = false) {
