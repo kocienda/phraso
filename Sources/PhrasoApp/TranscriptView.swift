@@ -440,7 +440,8 @@ final class WordCollection: NSCollectionView {
     override func mouseMoved(with event: NSEvent) {
         super.mouseMoved(with: event)
         guard let g = gap(convert(event.locationInWindow, from: nil)) else { bar.isHidden = true; return }
-        bar.frame = g.bar
+        bar.frame = InsertionBar.frame(around: g.bar)
+        bar.needsDisplay = true
         // the cells come and go, so the bar is put back on top of them each time
         addSubview(bar, positioned: .above, relativeTo: nil)
         bar.isHidden = false
@@ -458,22 +459,38 @@ final class WordCollection: NSCollectionView {
     }
 }
 
+/// The mark for a word put in by a click: an insertion point the height of the row, and
+/// under it, in the space below the row, a caret pointing up at it.
 final class InsertionBar: NSView {
+    /// How far the caret reaches out each side of the bar, and below the row.
+    private static let reach: CGFloat = 4, below: CGFloat = 6
+
+    /// The view's frame for an insertion point at `bar`, with room for the caret.
+    static func frame(around bar: NSRect) -> NSRect {
+        NSRect(x: bar.midX - reach - 1, y: bar.minY, width: 2 * reach + 2, height: bar.height + below)
+    }
+
     override init(frame: NSRect) {
         super.init(frame: frame)
-        wantsLayer = true
-        layer?.cornerRadius = 1
         isHidden = true
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    override var wantsUpdateLayer: Bool { true }
+    override var isFlipped: Bool { true }
 
-    override func updateLayer() {
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = NSColor.controlAccentColor.cgColor
-        }
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.controlAccentColor.set()
+        let mid = bounds.midX, h = bounds.height - Self.below
+        NSBezierPath(roundedRect: NSRect(x: mid - 1, y: 0, width: 2, height: h), xRadius: 1, yRadius: 1).fill()
+        let caret = NSBezierPath()
+        caret.move(to: NSPoint(x: mid - Self.reach + 1, y: bounds.height - 1))
+        caret.line(to: NSPoint(x: mid, y: h + 1.5))
+        caret.line(to: NSPoint(x: mid + Self.reach - 1, y: bounds.height - 1))
+        caret.lineWidth = 1.75
+        caret.lineCapStyle = .round
+        caret.lineJoinStyle = .round
+        caret.stroke()
     }
 
     // the bar is a mark, not a target: clicks go through to the gap under it
