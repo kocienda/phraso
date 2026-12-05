@@ -56,7 +56,7 @@ The app: `Scripts/bundle-app.sh --debug` makes `Phraso.app`; launch it with
 document to open and no window appears). `build/winid Phraso` (from
 `Tools/fcp/winid.swift`) lists its windows for `screencapture -l`. The Xcode project
 must keep building too: `xcodebuild -project Phraso.xcodeproj -scheme Phraso build`.
-A new source file in `Sources/PhrasoApp` goes into the project as well.
+A new source file in `Sources/PhrasoApp` goes into the project as well, and a new test file in `Tests/PhrasoKitTests` goes into its `PhrasoTests` target, which the `Phraso` scheme's Test action (⌘U, `xcodebuild … -scheme Phraso test`) runs.
 
 Driving the app for a check: `build/click` (from `Tools/fcp/click.swift`) posts mouse
 events at screen points. The title bar only answers a click that follows a hover, so
